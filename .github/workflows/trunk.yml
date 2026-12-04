@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: dev
-      url: https://myapp-dev.netlify.app
+      url: https://myapp-dev-dev.netlify.app/
     steps:
       - uses: actions/download-artifact@v4
         with: { name: app, path: dist }
@@ -30,14 +30,14 @@ jobs:
     needs: deploy-dev
     runs-on: ubuntu-latest
     steps:
-      - run: curl --fail --silent https://myapp-dev.netlify.app > /dev/null
+      - run: curl --fail --silent https://myapp-dev-dev.netlify.app/ > /dev/null
 
   deploy-qa:
     needs: smoke-test-dev
     runs-on: ubuntu-latest
     environment:
       name: qa
-      url: https://myapp-qa.netlify.app
+      url: https://myapp-qa.netlify.app/
     steps:
       - uses: actions/download-artifact@v4
         with: { name: app, path: dist }
