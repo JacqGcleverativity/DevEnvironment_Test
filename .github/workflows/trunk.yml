@@ -1,0 +1,47 @@
+name: Trunk pipeline
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir dist && cp -r site/* dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: dist/ }
+
+  deploy-dev:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+      url: https://myapp-dev.netlify.app
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: dist }
+      - run: npx --yes netlify-cli deploy --dir=dist --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
+        env:
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+
+  smoke-test-dev:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent https://myapp-dev.netlify.app > /dev/null
+
+  deploy-qa:
+    needs: smoke-test-dev
+    runs-on: ubuntu-latest
+    environment:
+      name: qa
+      url: https://myapp-qa.netlify.app
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: dist }
+      - run: npx --yes netlify-cli deploy --dir=dist --prod --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN"
+        env:
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
