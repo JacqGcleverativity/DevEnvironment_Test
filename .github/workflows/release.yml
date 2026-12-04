@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: prod            # pauses here for approval
-      url: https://myapp-prod.netlify.app
+      url: https://myapp-prod-prod.netlify.app/
     steps:
       - uses: actions/checkout@v4
       - run: mkdir dist && cp -r site/* dist/
